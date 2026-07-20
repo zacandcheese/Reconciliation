@@ -1,0 +1,42 @@
+services:
+  airflow:
+    image: apache/airflow:3.3.0
+    container_name: recon_airflow
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@host.docker.internal:5432/airflow_meta
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: "admin:admin"
+      AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET}
+      _PIP_ADDITIONAL_REQUIREMENTS: "pandas psycopg2-binary sqlalchemy"
+      RECON_PG_HOST: host.docker.internal
+      RECON_PG_PORT: "5432"
+      RECON_PG_USER: ${POSTGRES_USER}
+      RECON_PG_PASSWORD: ${POSTGRES_PASSWORD}
+      RECON_SOURCE_DB: ${POSTGRES_SOURCE_DB}
+      RECON_PROCESSED_DB: ${POSTGRES_PROCESSED_DB}
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - airflow_home:/opt/airflow
+    ports:
+      - "8080:8080"
+    command: standalone
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  webserver:
+    build: ./webserver
+    container_name: recon_webserver
+    environment:
+      RECON_PG_HOST: host.docker.internal
+      RECON_PG_PORT: "5432"
+      RECON_PG_USER: ${POSTGRES_USER}
+      RECON_PG_PASSWORD: ${POSTGRES_PASSWORD}
+      RECON_PROCESSED_DB: ${POSTGRES_PROCESSED_DB}
+    ports:
+      - "8001:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  airflow_home:

@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+airflow/logs/
+simple_auth_manager_passwords.json.generated
+
+# don't let real reconciliation data or exports land in the repo
+*.csv
+*.parquet
+*.xlsx
+*.xls
+/data/
+/exports/
